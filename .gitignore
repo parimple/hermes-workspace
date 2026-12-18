@@ -136,3 +136,11 @@ __pycache__/
 
 .env.docker
 .env.bak
+
+.codex/
+dist/
+node_modules/
+*.bak*
+.env
+.env.*
+!.env.example

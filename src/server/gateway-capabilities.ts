@@ -71,6 +71,12 @@ function authHeaders(): Record<string, string> {
   return BEARER_TOKEN ? { 'Authorization': `Bearer ${BEARER_TOKEN}` } : {}
 }
 
+export function getHermesAuthHeaders(
+  extraHeaders: Record<string, string> = {},
+): Record<string, string> {
+  return { ...authHeaders(), ...extraHeaders }
+}
+
 // ── Probing ───────────────────────────────────────────────────────
 
 async function probe(path: string): Promise<boolean> {
@@ -101,9 +107,15 @@ async function probeChatCompletions(): Promise<boolean> {
         model: 'test',
         messages: [{ role: 'user', content: 'hi' }],
         max_tokens: 1,
+        stream: true,
       }),
       signal: AbortSignal.timeout(PROBE_TIMEOUT_MS + 5_000),
     })
+    const contentType = res.headers.get('content-type') || ''
+    if (contentType.includes('text/event-stream')) {
+      void res.body?.cancel().catch(() => {})
+      return true
+    }
     // 200 = works. 400/422 = endpoint exists. 401 = exists, bad auth.
     if (res.ok || res.status === 400 || res.status === 422 || res.status === 401) return true
     // 404 could mean "endpoint doesn't exist" OR "model not found" (Ollama).

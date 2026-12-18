@@ -1,11 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { json } from '@tanstack/react-start'
-import { createCapabilityUnavailablePayload } from '@/lib/feature-gates'
 import { isAuthenticated } from '../../../server/auth-middleware'
-import {
-  ensureGatewayProbed,
-  getCapabilities,
-} from '../../../server/gateway-capabilities'
 import { searchMemoryFiles } from '../../../server/memory-browser'
 
 export const Route = createFileRoute('/api/memory/search')({
@@ -14,13 +9,6 @@ export const Route = createFileRoute('/api/memory/search')({
       GET: async ({ request }) => {
         if (!isAuthenticated(request)) {
           return json({ error: 'Unauthorized' }, { status: 401 })
-        }
-        await ensureGatewayProbed()
-        if (!getCapabilities().memory) {
-          return json({
-            ...createCapabilityUnavailablePayload('memory'),
-            results: [],
-          })
         }
 
         const url = new URL(request.url)

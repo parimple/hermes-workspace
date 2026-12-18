@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { json } from '@tanstack/react-start'
 import { isAuthenticated } from '@/server/auth-middleware'
-import { HERMES_API } from '@/server/gateway-capabilities'
+import { HERMES_API, getHermesAuthHeaders } from '@/server/gateway-capabilities'
 
 export const Route = createFileRoute('/api/context-usage')({
   server: {
@@ -21,6 +21,7 @@ export const Route = createFileRoute('/api/context-usage')({
 
           if (sessionId) {
             const res = await fetch(`${HERMES_API}/api/sessions/${sessionId}`, {
+              headers: getHermesAuthHeaders(),
               signal: AbortSignal.timeout(3000),
             })
             if (res.ok) {
@@ -35,6 +36,7 @@ export const Route = createFileRoute('/api/context-usage')({
           // Try to get model context window from /v1/models
           try {
             const modelsRes = await fetch(`${HERMES_API}/v1/models`, {
+              headers: getHermesAuthHeaders(),
               signal: AbortSignal.timeout(3000),
             })
             if (modelsRes.ok) {

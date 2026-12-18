@@ -5,9 +5,11 @@ import { isAuthenticated } from '../../server/auth-middleware'
 import {
   HERMES_UPGRADE_INSTRUCTIONS,
   ensureGatewayProbed,
+  getHermesAuthHeaders,
   getCapabilities,
 } from '../../server/gateway-capabilities'
 import { requireJsonContentType } from '../../server/rate-limit'
+import { canLoadWorkspaceSkills, listWorkspaceSkills } from '../../server/skills-browser'
 
 type SkillsTab = 'installed' | 'marketplace' | 'featured'
 type SkillsSort = 'name' | 'category'
@@ -189,7 +191,9 @@ function normalizeSkill(value: unknown): SkillSummary | null {
 }
 
 async function fetchHermesSkills(): Promise<Array<SkillSummary>> {
-  const response = await fetch(`${HERMES_API_URL}/api/skills`)
+  const response = await fetch(`${HERMES_API_URL}/api/skills`, {
+    headers: getHermesAuthHeaders(),
+  })
   if (!response.ok) {
     const body = await response.text().catch(() => '')
     throw new Error(body || `Hermes skills request failed (${response.status})`)
@@ -207,6 +211,39 @@ async function fetchHermesSkills(): Promise<Array<SkillSummary>> {
   return items
     .map((entry) => normalizeSkill(entry))
     .filter((entry): entry is SkillSummary => entry !== null)
+}
+
+async function loadAvailableSkills(): Promise<Array<SkillSummary>> {
+  let gatewayError: Error | null = null
+
+  if (getCapabilities().skills) {
+    try {
+      return await fetchHermesSkills()
+    } catch (error) {
+      gatewayError =
+        error instanceof Error ? error : new Error(String(error))
+    }
+  }
+
+  if (canLoadWorkspaceSkills()) {
+    const localItems = await listWorkspaceSkills()
+    return localItems
+      .map((entry) => normalizeSkill(entry))
+      .filter((entry): entry is SkillSummary => entry !== null)
+      .map((skill) => ({
+        ...skill,
+        installed: true,
+        enabled: true,
+      }))
+  }
+
+  if (gatewayError) {
+    throw gatewayError
+  }
+
+  throw new Error(
+    `Gateway does not support /api/skills and no local skills fallback is available. ${HERMES_UPGRADE_INSTRUCTIONS}`,
+  )
 }
 
 function matchesSearch(skill: SkillSummary, rawSearch: string): boolean {
@@ -245,7 +282,7 @@ export const Route = createFileRoute('/api/skills')({
           return json({ ok: false, error: 'Unauthorized' }, { status: 401 })
         }
         await ensureGatewayProbed()
-        if (!getCapabilities().skills) {
+        if (!getCapabilities().skills && !canLoadWorkspaceSkills()) {
           return json({
             ...createCapabilityUnavailablePayload('skills'),
             items: [],
@@ -278,7 +315,7 @@ export const Route = createFileRoute('/api/skills')({
             Math.max(1, Number(url.searchParams.get('limit') || '30')),
           )
 
-          const sourceItems = await fetchHermesSkills()
+          const sourceItems = await loadAvailableSkills()
           const installedLookup = new Set(
             sourceItems.filter((skill) => skill.installed).map((skill) => skill.id),
           )

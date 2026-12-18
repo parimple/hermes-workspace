@@ -7,6 +7,7 @@ import {
   HERMES_API,
   HERMES_UPGRADE_INSTRUCTIONS,
   ensureGatewayProbed,
+  getHermesAuthHeaders,
   getCapabilities,
 } from '../../server/gateway-capabilities'
 
@@ -32,7 +33,7 @@ export const Route = createFileRoute('/api/hermes-jobs/$jobId')({
         const target = subPath
           ? `${HERMES_API}/api/jobs/${params.jobId}/${subPath}${url.search}`
           : `${HERMES_API}/api/jobs/${params.jobId}`
-        const res = await fetch(target)
+        const res = await fetch(target, { headers: getHermesAuthHeaders() })
         return new Response(await res.text(), { status: res.status, headers: { 'Content-Type': 'application/json' } })
       },
       POST: async ({ request, params }) => {
@@ -56,7 +57,7 @@ export const Route = createFileRoute('/api/hermes-jobs/$jobId')({
           : `${HERMES_API}/api/jobs/${params.jobId}`
         const res = await fetch(target, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getHermesAuthHeaders({ 'Content-Type': 'application/json' }),
           body: body || undefined,
         })
         return new Response(await res.text(), { status: res.status, headers: { 'Content-Type': 'application/json' } })
@@ -77,7 +78,7 @@ export const Route = createFileRoute('/api/hermes-jobs/$jobId')({
         const body = await request.text()
         const res = await fetch(`${HERMES_API}/api/jobs/${params.jobId}`, {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getHermesAuthHeaders({ 'Content-Type': 'application/json' }),
           body,
         })
         return new Response(await res.text(), { status: res.status, headers: { 'Content-Type': 'application/json' } })
@@ -95,7 +96,10 @@ export const Route = createFileRoute('/api/hermes-jobs/$jobId')({
             { status: 404, headers: { 'Content-Type': 'application/json' } },
           )
         }
-        const res = await fetch(`${HERMES_API}/api/jobs/${params.jobId}`, { method: 'DELETE' })
+        const res = await fetch(`${HERMES_API}/api/jobs/${params.jobId}`, {
+          method: 'DELETE',
+          headers: getHermesAuthHeaders(),
+        })
         return new Response(await res.text(), { status: res.status, headers: { 'Content-Type': 'application/json' } })
       },
     },

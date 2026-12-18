@@ -23,6 +23,7 @@ import { Route as ChatIndexRouteImport } from './routes/chat/index'
 import { Route as SettingsProvidersRouteImport } from './routes/settings/providers'
 import { Route as ChatSessionKeyRouteImport } from './routes/chat/$sessionKey'
 import { Route as ApiWorkspaceRouteImport } from './routes/api/workspace'
+import { Route as ApiWebhookHealthzRouteImport } from './routes/api/webhook-healthz'
 import { Route as ApiTerminalStreamRouteImport } from './routes/api/terminal-stream'
 import { Route as ApiTerminalResizeRouteImport } from './routes/api/terminal-resize'
 import { Route as ApiTerminalInputRouteImport } from './routes/api/terminal-input'
@@ -48,6 +49,7 @@ import { Route as ApiConnectionStatusRouteImport } from './routes/api/connection
 import { Route as ApiChatEventsRouteImport } from './routes/api/chat-events'
 import { Route as ApiAuthCheckRouteImport } from './routes/api/auth-check'
 import { Route as ApiAuthRouteImport } from './routes/api/auth'
+import { Route as ApiWebhooksRouteNameRouteImport } from './routes/api/webhooks.$routeName'
 import { Route as ApiSessionsSendRouteImport } from './routes/api/sessions/send'
 import { Route as ApiOauthPollTokenRouteImport } from './routes/api/oauth.poll-token'
 import { Route as ApiOauthDeviceCodeRouteImport } from './routes/api/oauth.device-code'
@@ -57,6 +59,9 @@ import { Route as ApiMemoryReadRouteImport } from './routes/api/memory/read'
 import { Route as ApiMemoryListRouteImport } from './routes/api/memory/list'
 import { Route as ApiHermesJobsJobIdRouteImport } from './routes/api/hermes-jobs.$jobId'
 import { Route as ApiSessionsSessionKeyStatusRouteImport } from './routes/api/sessions/$sessionKey.status'
+import { Route as ApiHermesProxyV1ModelsRouteImport } from './routes/api/hermes-proxy/v1/models'
+import { Route as ApiHermesProxyApiConfigRouteImport } from './routes/api/hermes-proxy/api/config'
+import { Route as ApiHermesProxyApiAvailableModelsRouteImport } from './routes/api/hermes-proxy/api/available-models'
 
 const TerminalRoute = TerminalRouteImport.update({
   id: '/terminal',
@@ -126,6 +131,11 @@ const ChatSessionKeyRoute = ChatSessionKeyRouteImport.update({
 const ApiWorkspaceRoute = ApiWorkspaceRouteImport.update({
   id: '/api/workspace',
   path: '/api/workspace',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiWebhookHealthzRoute = ApiWebhookHealthzRouteImport.update({
+  id: '/api/webhook-healthz',
+  path: '/api/webhook-healthz',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiTerminalStreamRoute = ApiTerminalStreamRouteImport.update({
@@ -253,6 +263,11 @@ const ApiAuthRoute = ApiAuthRouteImport.update({
   path: '/api/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWebhooksRouteNameRoute = ApiWebhooksRouteNameRouteImport.update({
+  id: '/api/webhooks/$routeName',
+  path: '/api/webhooks/$routeName',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSessionsSendRoute = ApiSessionsSendRouteImport.update({
   id: '/send',
   path: '/send',
@@ -299,6 +314,22 @@ const ApiSessionsSessionKeyStatusRoute =
     path: '/$sessionKey/status',
     getParentRoute: () => ApiSessionsRoute,
   } as any)
+const ApiHermesProxyV1ModelsRoute = ApiHermesProxyV1ModelsRouteImport.update({
+  id: '/api/hermes-proxy/v1/models',
+  path: '/api/hermes-proxy/v1/models',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHermesProxyApiConfigRoute = ApiHermesProxyApiConfigRouteImport.update({
+  id: '/api/hermes-proxy/api/config',
+  path: '/api/hermes-proxy/api/config',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHermesProxyApiAvailableModelsRoute =
+  ApiHermesProxyApiAvailableModelsRouteImport.update({
+    id: '/api/hermes-proxy/api/available-models',
+    path: '/api/hermes-proxy/api/available-models',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -335,6 +366,7 @@ export interface FileRoutesByFullPath {
   '/api/terminal-input': typeof ApiTerminalInputRoute
   '/api/terminal-resize': typeof ApiTerminalResizeRoute
   '/api/terminal-stream': typeof ApiTerminalStreamRoute
+  '/api/webhook-healthz': typeof ApiWebhookHealthzRoute
   '/api/workspace': typeof ApiWorkspaceRoute
   '/chat/$sessionKey': typeof ChatSessionKeyRoute
   '/settings/providers': typeof SettingsProvidersRoute
@@ -348,6 +380,10 @@ export interface FileRoutesByFullPath {
   '/api/oauth/device-code': typeof ApiOauthDeviceCodeRoute
   '/api/oauth/poll-token': typeof ApiOauthPollTokenRoute
   '/api/sessions/send': typeof ApiSessionsSendRoute
+  '/api/webhooks/$routeName': typeof ApiWebhooksRouteNameRoute
+  '/api/hermes-proxy/api/available-models': typeof ApiHermesProxyApiAvailableModelsRoute
+  '/api/hermes-proxy/api/config': typeof ApiHermesProxyApiConfigRoute
+  '/api/hermes-proxy/v1/models': typeof ApiHermesProxyV1ModelsRoute
   '/api/sessions/$sessionKey/status': typeof ApiSessionsSessionKeyStatusRoute
 }
 export interface FileRoutesByTo {
@@ -384,6 +420,7 @@ export interface FileRoutesByTo {
   '/api/terminal-input': typeof ApiTerminalInputRoute
   '/api/terminal-resize': typeof ApiTerminalResizeRoute
   '/api/terminal-stream': typeof ApiTerminalStreamRoute
+  '/api/webhook-healthz': typeof ApiWebhookHealthzRoute
   '/api/workspace': typeof ApiWorkspaceRoute
   '/chat/$sessionKey': typeof ChatSessionKeyRoute
   '/settings/providers': typeof SettingsProvidersRoute
@@ -397,6 +434,10 @@ export interface FileRoutesByTo {
   '/api/oauth/device-code': typeof ApiOauthDeviceCodeRoute
   '/api/oauth/poll-token': typeof ApiOauthPollTokenRoute
   '/api/sessions/send': typeof ApiSessionsSendRoute
+  '/api/webhooks/$routeName': typeof ApiWebhooksRouteNameRoute
+  '/api/hermes-proxy/api/available-models': typeof ApiHermesProxyApiAvailableModelsRoute
+  '/api/hermes-proxy/api/config': typeof ApiHermesProxyApiConfigRoute
+  '/api/hermes-proxy/v1/models': typeof ApiHermesProxyV1ModelsRoute
   '/api/sessions/$sessionKey/status': typeof ApiSessionsSessionKeyStatusRoute
 }
 export interface FileRoutesById {
@@ -435,6 +476,7 @@ export interface FileRoutesById {
   '/api/terminal-input': typeof ApiTerminalInputRoute
   '/api/terminal-resize': typeof ApiTerminalResizeRoute
   '/api/terminal-stream': typeof ApiTerminalStreamRoute
+  '/api/webhook-healthz': typeof ApiWebhookHealthzRoute
   '/api/workspace': typeof ApiWorkspaceRoute
   '/chat/$sessionKey': typeof ChatSessionKeyRoute
   '/settings/providers': typeof SettingsProvidersRoute
@@ -448,6 +490,10 @@ export interface FileRoutesById {
   '/api/oauth/device-code': typeof ApiOauthDeviceCodeRoute
   '/api/oauth/poll-token': typeof ApiOauthPollTokenRoute
   '/api/sessions/send': typeof ApiSessionsSendRoute
+  '/api/webhooks/$routeName': typeof ApiWebhooksRouteNameRoute
+  '/api/hermes-proxy/api/available-models': typeof ApiHermesProxyApiAvailableModelsRoute
+  '/api/hermes-proxy/api/config': typeof ApiHermesProxyApiConfigRoute
+  '/api/hermes-proxy/v1/models': typeof ApiHermesProxyV1ModelsRoute
   '/api/sessions/$sessionKey/status': typeof ApiSessionsSessionKeyStatusRoute
 }
 export interface FileRouteTypes {
@@ -487,6 +533,7 @@ export interface FileRouteTypes {
     | '/api/terminal-input'
     | '/api/terminal-resize'
     | '/api/terminal-stream'
+    | '/api/webhook-healthz'
     | '/api/workspace'
     | '/chat/$sessionKey'
     | '/settings/providers'
@@ -500,6 +547,10 @@ export interface FileRouteTypes {
     | '/api/oauth/device-code'
     | '/api/oauth/poll-token'
     | '/api/sessions/send'
+    | '/api/webhooks/$routeName'
+    | '/api/hermes-proxy/api/available-models'
+    | '/api/hermes-proxy/api/config'
+    | '/api/hermes-proxy/v1/models'
     | '/api/sessions/$sessionKey/status'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -536,6 +587,7 @@ export interface FileRouteTypes {
     | '/api/terminal-input'
     | '/api/terminal-resize'
     | '/api/terminal-stream'
+    | '/api/webhook-healthz'
     | '/api/workspace'
     | '/chat/$sessionKey'
     | '/settings/providers'
@@ -549,6 +601,10 @@ export interface FileRouteTypes {
     | '/api/oauth/device-code'
     | '/api/oauth/poll-token'
     | '/api/sessions/send'
+    | '/api/webhooks/$routeName'
+    | '/api/hermes-proxy/api/available-models'
+    | '/api/hermes-proxy/api/config'
+    | '/api/hermes-proxy/v1/models'
     | '/api/sessions/$sessionKey/status'
   id:
     | '__root__'
@@ -586,6 +642,7 @@ export interface FileRouteTypes {
     | '/api/terminal-input'
     | '/api/terminal-resize'
     | '/api/terminal-stream'
+    | '/api/webhook-healthz'
     | '/api/workspace'
     | '/chat/$sessionKey'
     | '/settings/providers'
@@ -599,6 +656,10 @@ export interface FileRouteTypes {
     | '/api/oauth/device-code'
     | '/api/oauth/poll-token'
     | '/api/sessions/send'
+    | '/api/webhooks/$routeName'
+    | '/api/hermes-proxy/api/available-models'
+    | '/api/hermes-proxy/api/config'
+    | '/api/hermes-proxy/v1/models'
     | '/api/sessions/$sessionKey/status'
   fileRoutesById: FileRoutesById
 }
@@ -637,6 +698,7 @@ export interface RootRouteChildren {
   ApiTerminalInputRoute: typeof ApiTerminalInputRoute
   ApiTerminalResizeRoute: typeof ApiTerminalResizeRoute
   ApiTerminalStreamRoute: typeof ApiTerminalStreamRoute
+  ApiWebhookHealthzRoute: typeof ApiWebhookHealthzRoute
   ApiWorkspaceRoute: typeof ApiWorkspaceRoute
   ChatSessionKeyRoute: typeof ChatSessionKeyRoute
   ChatIndexRoute: typeof ChatIndexRoute
@@ -646,6 +708,10 @@ export interface RootRouteChildren {
   ApiMemoryWriteRoute: typeof ApiMemoryWriteRoute
   ApiOauthDeviceCodeRoute: typeof ApiOauthDeviceCodeRoute
   ApiOauthPollTokenRoute: typeof ApiOauthPollTokenRoute
+  ApiWebhooksRouteNameRoute: typeof ApiWebhooksRouteNameRoute
+  ApiHermesProxyApiAvailableModelsRoute: typeof ApiHermesProxyApiAvailableModelsRoute
+  ApiHermesProxyApiConfigRoute: typeof ApiHermesProxyApiConfigRoute
+  ApiHermesProxyV1ModelsRoute: typeof ApiHermesProxyV1ModelsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -746,6 +812,13 @@ declare module '@tanstack/react-router' {
       path: '/api/workspace'
       fullPath: '/api/workspace'
       preLoaderRoute: typeof ApiWorkspaceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/webhook-healthz': {
+      id: '/api/webhook-healthz'
+      path: '/api/webhook-healthz'
+      fullPath: '/api/webhook-healthz'
+      preLoaderRoute: typeof ApiWebhookHealthzRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/terminal-stream': {
@@ -923,6 +996,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/webhooks/$routeName': {
+      id: '/api/webhooks/$routeName'
+      path: '/api/webhooks/$routeName'
+      fullPath: '/api/webhooks/$routeName'
+      preLoaderRoute: typeof ApiWebhooksRouteNameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/sessions/send': {
       id: '/api/sessions/send'
       path: '/send'
@@ -985,6 +1065,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/sessions/$sessionKey/status'
       preLoaderRoute: typeof ApiSessionsSessionKeyStatusRouteImport
       parentRoute: typeof ApiSessionsRoute
+    }
+    '/api/hermes-proxy/v1/models': {
+      id: '/api/hermes-proxy/v1/models'
+      path: '/api/hermes-proxy/v1/models'
+      fullPath: '/api/hermes-proxy/v1/models'
+      preLoaderRoute: typeof ApiHermesProxyV1ModelsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/hermes-proxy/api/config': {
+      id: '/api/hermes-proxy/api/config'
+      path: '/api/hermes-proxy/api/config'
+      fullPath: '/api/hermes-proxy/api/config'
+      preLoaderRoute: typeof ApiHermesProxyApiConfigRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/hermes-proxy/api/available-models': {
+      id: '/api/hermes-proxy/api/available-models'
+      path: '/api/hermes-proxy/api/available-models'
+      fullPath: '/api/hermes-proxy/api/available-models'
+      preLoaderRoute: typeof ApiHermesProxyApiAvailableModelsRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -1064,6 +1165,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiTerminalInputRoute: ApiTerminalInputRoute,
   ApiTerminalResizeRoute: ApiTerminalResizeRoute,
   ApiTerminalStreamRoute: ApiTerminalStreamRoute,
+  ApiWebhookHealthzRoute: ApiWebhookHealthzRoute,
   ApiWorkspaceRoute: ApiWorkspaceRoute,
   ChatSessionKeyRoute: ChatSessionKeyRoute,
   ChatIndexRoute: ChatIndexRoute,
@@ -1073,6 +1175,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMemoryWriteRoute: ApiMemoryWriteRoute,
   ApiOauthDeviceCodeRoute: ApiOauthDeviceCodeRoute,
   ApiOauthPollTokenRoute: ApiOauthPollTokenRoute,
+  ApiWebhooksRouteNameRoute: ApiWebhooksRouteNameRoute,
+  ApiHermesProxyApiAvailableModelsRoute: ApiHermesProxyApiAvailableModelsRoute,
+  ApiHermesProxyApiConfigRoute: ApiHermesProxyApiConfigRoute,
+  ApiHermesProxyV1ModelsRoute: ApiHermesProxyV1ModelsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

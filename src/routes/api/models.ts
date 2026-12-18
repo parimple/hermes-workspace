@@ -7,9 +7,8 @@ import { isAuthenticated } from '../../server/auth-middleware'
 import {
   ensureGatewayProbed,
   getGatewayCapabilities,
+  listModels,
 } from '../../server/hermes-api'
-
-const HERMES_API_URL = process.env.HERMES_API_URL || 'http://127.0.0.1:8642'
 
 // Well-known models for providers available via auth store
 const AUTH_STORE_MODELS: Record<string, Array<ModelEntry>> = {
@@ -17,8 +16,10 @@ const AUTH_STORE_MODELS: Record<string, Array<ModelEntry>> = {
     { id: 'claude-sonnet-4-20250514', name: 'Claude Sonnet 4', provider: 'anthropic' },
     { id: 'claude-opus-4-20250514', name: 'Claude Opus 4', provider: 'anthropic' },
   ],
-  openai: [
-    { id: 'gpt-4o', name: 'GPT-4o', provider: 'openai' },
+  'openai-codex': [
+    { id: 'gpt-5.4', name: 'Codex 5.4', provider: 'openai-codex' },
+    { id: 'gpt-5.4-mini', name: 'Codex 5.4 Mini', provider: 'openai-codex' },
+    { id: 'gpt-5.3-codex-spark', name: 'Codex 5.3 Spark', provider: 'openai-codex' },
   ],
   xai: [
     { id: 'grok-3', name: 'Grok 3', provider: 'xai' },
@@ -86,9 +87,7 @@ function normalizeHermesModel(entry: unknown): ModelEntry | null {
 }
 
 async function fetchHermesModels(): Promise<Array<ModelEntry>> {
-  const response = await fetch(`${HERMES_API_URL}/v1/models`)
-  if (!response.ok) throw new Error(`Hermes models request failed (${response.status})`)
-  const payload = asRecord(await response.json())
+  const payload = asRecord(await listModels())
   const rawModels = Array.isArray(payload.data) ? payload.data : Array.isArray(payload.models) ? payload.models : []
   return rawModels.map(normalizeHermesModel).filter((e): e is ModelEntry => e !== null)
 }

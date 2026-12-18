@@ -9,6 +9,7 @@ import {
   ensureGatewayProbed,
   getChatMode,
 } from '../../server/gateway-capabilities'
+import { applyWorkspaceCapabilityOverrides } from '../../server/workspace-capabilities'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
@@ -53,16 +54,17 @@ export const Route = createFileRoute('/api/connection-status')({
         if (authResult !== true) return authResult as unknown as Response
 
         const caps = await ensureGatewayProbed()
+        const uiCaps = applyWorkspaceCapabilityOverrides(caps)
         const activeModel = readActiveModel()
         const modelConfigured = Boolean(activeModel)
 
         const chatReady = caps.chatCompletions
         const enhancedReady =
           chatReady &&
-          caps.sessions &&
-          caps.skills &&
-          caps.memory &&
-          caps.config
+          uiCaps.sessions &&
+          uiCaps.skills &&
+          uiCaps.memory &&
+          uiCaps.config
 
         let status: ConnectionStatus['status']
         let label: ConnectionStatus['label']
@@ -110,11 +112,11 @@ export const Route = createFileRoute('/api/connection-status')({
             chatCompletions: caps.chatCompletions,
             models: caps.models,
             streaming: caps.streaming,
-            sessions: caps.sessions,
-            skills: caps.skills,
-            memory: caps.memory,
-            config: caps.config,
-            jobs: caps.jobs,
+            sessions: uiCaps.sessions,
+            skills: uiCaps.skills,
+            memory: uiCaps.memory,
+            config: uiCaps.config,
+            jobs: uiCaps.jobs,
           },
           hermesUrl: HERMES_API,
         }
